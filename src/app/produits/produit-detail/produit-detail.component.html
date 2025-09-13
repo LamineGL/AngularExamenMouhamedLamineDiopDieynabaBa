@@ -1,0 +1,77 @@
+<div class="container mt-4" *ngIf="produit">
+  <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+    ← Retour à la liste
+  </button>
+
+  <div class="row">
+    <div class="col-md-6">
+      <img
+        [src]="getImageUrl(produit.photo)"
+        [alt]="produit.nom"
+        class="img-fluid rounded shadow"
+      >
+    </div>
+
+    <div class="col-md-6">
+      <h1 class="mb-3">{{ produit.nom }}</h1>
+
+      <div class="mb-3">
+        <span class="badge bg-secondary">{{ produit.categorie?.nom }}</span>
+      </div>
+
+      <p class="lead" *ngIf="produit.description">
+        {{ produit.description }}
+      </p>
+
+      <div class="row mb-3">
+        <div class="col-sm-6">
+          <strong class="h3 text-primary">{{ produit.prix }} FCFA</strong>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-0">
+            <strong>Stock:</strong>
+            <span [class]="produit.stock > 0 ? 'text-success' : 'text-danger'">
+              {{ produit.stock }} unités
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="alert alert-warning" *ngIf="produit.allergenes">
+        <strong>Allergènes:</strong> {{ produit.allergenes }}
+      </div>
+
+      <div class="row mb-4" *ngIf="produit.stock > 0">
+        <div class="col-sm-4">
+          <label class="form-label">Quantité</label>
+          <input
+            type="number"
+            class="form-control"
+            [(ngModel)]="quantity"
+            [min]="1"
+            [max]="produit.stock"
+          >
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button
+          class="btn btn-primary btn-lg"
+          (click)="addToCart()"
+          [disabled]="produit.stock === 0"
+        >
+          {{ produit.stock > 0 ? 'Ajouter au panier' : 'Rupture de stock' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="container mt-4 text-center">
+  <div class="spinner-border" role="status"></div>
+  <p class="mt-2">Chargement du produit...</p>
+</div>
+
+<div *ngIf="error" class="container mt-4">
+  <div class="alert alert-danger">{{ error }}</div>
+</div>

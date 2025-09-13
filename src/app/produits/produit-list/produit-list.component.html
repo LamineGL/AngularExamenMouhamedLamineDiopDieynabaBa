@@ -1,0 +1,125 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Nos Produits</h2>
+    <button *ngIf="authService.isAdmin() || authService.isEmployee()"
+            routerLink="/produits/add"
+            class="btn btn-primary">
+      Ajouter un produit
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Rechercher</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="searchTerm"
+            (input)="onFilterChange()"
+            placeholder="Nom du produit..."
+          >
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Catégorie</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedCategoryId"
+            (change)="onFilterChange()"
+          >
+            <option [value]="null">Toutes les catégories</option>
+            <option *ngFor="let categorie of categories" [value]="categorie.id">
+              {{ categorie.nom }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-4 mb-3 d-flex align-items-end">
+          <div class="form-check me-3">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="inStockOnly"
+              [(ngModel)]="inStockOnly"
+              (change)="onFilterChange()"
+            >
+            <label class="form-check-label" for="inStockOnly">
+              En stock uniquement
+            </label>
+          </div>
+          <button class="btn btn-outline-secondary" (click)="resetFilters()">
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-2">Chargement des produits...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <!-- Liste des produits -->
+  <div class="row" *ngIf="!loading && !error">
+    <div class="col-md-4 mb-4" *ngFor="let produit of filteredProduits">
+      <div class="card h-100 shadow-sm">
+        <img
+          [src]="getImageUrl(produit.photo)"
+          class="card-img-top"
+          style="height: 200px; object-fit: cover;"
+          [alt]="produit.nom"
+        >
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ produit.nom }}</h5>
+          <p class="card-text text-muted small">{{ produit.categorie?.nom }}</p>
+          <p class="card-text flex-grow-1">
+            {{ produit.description || 'Pas de description disponible' }}
+          </p>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="h5 text-primary mb-0">{{ produit.prix }} FCFA</span>
+            <small class="text-muted">Stock: {{ produit.stock }}</small>
+          </div>
+
+          <div *ngIf="produit.allergenes" class="mb-2">
+            <small class="text-warning">
+              Allergènes: {{ produit.allergenes }}
+            </small>
+          </div>
+
+          <div class="mt-auto">
+            <div class="btn-group w-100" role="group">
+              <button
+                class="btn btn-outline-primary"
+                routerLink="/produits/{{ produit.id }}"
+              >
+                Détails
+              </button>
+              <ng-container *ngIf="authService.isAdmin() || authService.isEmployee()">
+                <button
+                  class="btn btn-outline-warning"
+                  routerLink="/produits/edit/{{ produit.id }}"
+                >
+                  Modifier
+                </button>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aucun produit trouvé -->
+  <div *ngIf="!loading && !error && filteredProduits.length === 0" class="text-center py-5">
+    <p class="text-muted">Aucun produit trouvé avec ces critères.</p>
+  </div>
+</div>

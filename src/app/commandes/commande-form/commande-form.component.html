@@ -1,0 +1,78 @@
+<div class="container mt-4">
+  <h2 class="mb-4">Créer une commande</h2>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <form [formGroup]="commandeForm" (ngSubmit)="onSubmit()">
+    <div class="mb-3">
+      <label class="form-label">Adresse de livraison</label>
+      <input type="text" class="form-control" formControlName="adresse_livraison" placeholder="Adresse complète">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Notes de livraison</label>
+      <textarea class="form-control" formControlName="notes_livraison" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Mode de paiement</label>
+      <select class="form-select" formControlName="mode_paiement">
+        <option value="a_la_livraison">À la livraison</option>
+        <option value="en_ligne">En ligne</option>
+      </select>
+    </div>
+
+    <hr>
+
+    <h5>Produits</h5>
+    <div *ngFor="let produitCtrl of produitsArray.controls; let i = index" class="row mb-2">
+      <div class="col-md-6">
+        <select class="form-select" [formControlName]="'produit_id'">
+          <option value="">Sélectionner un produit</option>
+          <option *ngFor="let produit of produits" [value]="produit.id">
+            {{ produit.nom }} - {{ produit.prix }} FCFA
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <input type="number" class="form-control" [formControlName]="'quantite'" min="1" placeholder="Quantité">
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger w-100" (click)="removeProduit(i)">Supprimer</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary mb-3" (click)="addProduit()">+ Ajouter un produit</button>
+
+    <hr>
+
+    <h5>Packs</h5>
+    <div *ngFor="let packCtrl of packsArray.controls; let i = index" class="row mb-2">
+      <div class="col-md-6">
+        <select class="form-select" [formControlName]="'pack_id'">
+          <option value="">Sélectionner un pack</option>
+          <option *ngFor="let pack of packs" [value]="pack.id">
+            {{ pack.nom }} - {{ pack.prix }} FCFA
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <input type="number" class="form-control" [formControlName]="'quantite'" min="1" placeholder="Quantité">
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger w-100" (click)="removePack(i)">Supprimer</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline-primary mb-3" (click)="addPack()">+ Ajouter un pack</button>
+
+    <hr>
+
+    <div class="mb-3">
+      <strong>Total estimé :</strong> {{ calculateTotal() | number:'1.0-0' }} FCFA
+    </div>
+
+    <button type="submit" class="btn btn-success" [disabled]="loading">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+      Valider la commande
+    </button>
+  </form>
+</div>

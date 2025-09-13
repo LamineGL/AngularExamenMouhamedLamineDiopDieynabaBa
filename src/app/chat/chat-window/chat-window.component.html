@@ -1,0 +1,199 @@
+<!-- src/app/chat/chat-window/chat-window.component.html -->
+<div class="container-fluid h-100">
+  <div class="row h-100">
+    <div class="col-12">
+      <div class="card h-100 shadow">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            💬 Assistance Boulangerie
+          </h5>
+          <small>Assistant virtuel disponible 24h/7j</small>
+        </div>
+
+        <div class="card-body d-flex flex-column p-0" style="height: 70vh;">
+          <!-- Messages Container -->
+          <div
+            #messagesContainer
+            class="flex-grow-1 p-3 overflow-auto"
+            style="background-color: #f8f9fa;"
+          >
+            <!-- Loading -->
+            <div *ngIf="loading" class="text-center py-4">
+              <div class="spinner-border" role="status"></div>
+              <p class="mt-2 text-muted">Chargement de la conversation...</p>
+            </div>
+
+            <!-- Messages -->
+            <div *ngFor="let message of messages" class="mb-3">
+              <!-- Message utilisateur -->
+              <div
+                *ngIf="isFromCurrentUser(message)"
+                class="d-flex justify-content-end"
+              >
+                <div class="card bg-primary text-white" style="max-width: 70%;">
+                  <div class="card-body p-2">
+                    <p class="mb-1">{{ message.message }}</p>
+                    <small class="opacity-75">
+                      {{ formatTime(message.created_at!) }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message IA -->
+              <div
+                *ngIf="isAIMessage(message)"
+                class="d-flex justify-content-start"
+              >
+                <div class="d-flex">
+                  <div class="me-2 mt-1">
+                    <div
+                      class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center"
+                      style="width: 32px; height: 32px; font-size: 12px;"
+                    >
+                      🤖
+                    </div>
+                  </div>
+                  <div class="card border" style="max-width: 70%;">
+                    <div class="card-body p-2">
+                      <div class="chat-message" [innerHTML]="message.message | nl2br"></div>
+                      <small class="text-muted">
+                        {{ formatTime(message.created_at!) }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message autre utilisateur -->
+              <div
+                *ngIf="!isFromCurrentUser(message) && !isAIMessage(message)"
+                class="d-flex justify-content-start"
+              >
+                <div class="d-flex">
+                  <div class="me-2 mt-1">
+                    <div
+                      class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
+                      style="width: 32px; height: 32px; font-size: 12px;"
+                    >
+                      {{ message.sender?.name?.charAt(0) }}
+                    </div>
+                  </div>
+                  <div class="card border" style="max-width: 70%;">
+                    <div class="card-body p-2">
+                      <div class="fw-bold small text-muted mb-1">
+                        {{ message.sender?.name }}
+                      </div>
+                      <p class="mb-1">{{ message.message }}</p>
+                      <small class="text-muted">
+                        {{ formatTime(message.created_at!) }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Indicateur de frappe -->
+            <div *ngIf="isTyping" class="d-flex justify-content-start mb-3">
+              <div class="d-flex">
+                <div class="me-2 mt-1">
+                  <div
+                    class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center"
+                    style="width: 32px; height: 32px; font-size: 12px;"
+                  >
+                    🤖
+                  </div>
+                </div>
+                <div class="card border">
+                  <div class="card-body p-2">
+                    <div class="typing-indicator">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Message d'accueil si aucun message -->
+            <div *ngIf="messages.length === 0 && !loading" class="text-center py-5">
+              <div class="mb-3">
+                <div
+                  class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mx-auto"
+                  style="width: 64px; height: 64px; font-size: 24px;"
+                >
+                  🤖
+                </div>
+              </div>
+              <h5>Bonjour ! Comment puis-je vous aider ?</h5>
+              <p class="text-muted">
+                Posez-moi des questions sur nos produits, horaires, promotions...
+              </p>
+
+              <!-- Suggestions rapides -->
+              <div class="mt-4">
+                <h6 class="text-muted">Suggestions :</h6>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    (click)="chatForm.patchValue({message: 'Quels sont vos horaires ?'})"
+                  >
+                    Horaires
+                  </button>
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    (click)="chatForm.patchValue({message: 'Avez-vous des promotions ?'})"
+                  >
+                    Promotions
+                  </button>
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    (click)="chatForm.patchValue({message: 'Quels produits avez-vous ?'})"
+                  >
+                    Produits
+                  </button>
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    (click)="chatForm.patchValue({message: 'Avez-vous du pain ?'})"
+                  >
+                    Pain disponible
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zone de saisie -->
+          <div class="border-top p-3">
+            <form [formGroup]="chatForm" (ngSubmit)="sendMessage()">
+              <div class="input-group">
+                <textarea
+                  class="form-control"
+                  formControlName="message"
+                  placeholder="Tapez votre message..."
+                  rows="2"
+                  style="resize: none;"
+                  (keypress)="onKeyPress($event)"
+                  [disabled]="isTyping"
+                ></textarea>
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  [disabled]="chatForm.invalid || isTyping"
+                >
+                  <span *ngIf="isTyping" class="spinner-border spinner-border-sm me-1"></span>
+                  Envoyer
+                </button>
+              </div>
+              <small class="text-muted">
+                Appuyez sur Entrée pour envoyer
+              </small>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
